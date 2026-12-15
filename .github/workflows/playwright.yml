@@ -4,10 +4,21 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
 
     steps:
       - name: Checkout
@@ -43,7 +54,13 @@ jobs:
       - name: Run Playwright tests
         run: npm test
 
-      - name: Upload HTML report
+      - name: Upload report for GitHub Pages
+        if: failure()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: playwright-report
+
+      - name: Upload HTML report (downloadable artifact)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -58,3 +75,27 @@ jobs:
           name: playwright-traces
           path: test-results/
           retention-days: 7
+
+  publish-report:
+    needs: test
+    if: always() && needs.test.result == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy Playwright HTML report to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Add report URL to workflow summary
+        run: |
+          {
+            echo "## Playwright HTML report"
+            echo ""
+            echo "View in browser: ${{ steps.deployment.outputs.page_url }}"
+          } >> "$GITHUB_STEP_SUMMARY"
