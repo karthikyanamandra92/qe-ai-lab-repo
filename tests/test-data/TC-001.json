@@ -1,0 +1,19 @@
+{
+  "testCaseId": "TC-001",
+  "pod": "Search",
+  "title": "Search for Bengaluru hotels returns seeded property",
+  "navigation": {
+    "path": "/"
+  },
+  "data": {
+    "destination":"Bengaluru",
+    "checkIn": "2026-12-10",
+    "checkOut": "2026-12-12",
+    "rooms": 1,
+    "adults": 2
+  },
+  "expected": {
+    "propertyNameVisible": "Breezewood Residency Bengaluru",
+    "nightlyRateVisible": true
+  }
+}
